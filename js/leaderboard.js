@@ -1,7 +1,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { LocalStore } from "./team-management.js";
 import { initThemeToggle } from "./theme.js";
-import { getTeamRanking } from "./leaderboard-ranking.js";
+import { getCategoryStandings, millisecondsForResult } from "./leaderboard-ranking.js";
 import { formatRunTime } from "./run-time.js";
 
 const categories = ["Explorer", "Innovator", "Techies"];
@@ -15,6 +15,7 @@ let categoryIndex = 0;
 let teamRowIndex = 0;
 let teams = [];
 let results = [];
+let categoryDeclarations = {};
 let store = new LocalStore();
 const validConfig = firebaseConfig.projectId !== "YOUR_PROJECT_ID";
 const rotationIntervalMs = 3000;
@@ -50,6 +51,10 @@ async function initFirestore() {
       results = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
       render();
     }, reportFirebaseError);
+    onSnapshot(collection(db, "categories"), snapshot => {
+      categoryDeclarations = Object.fromEntries(snapshot.docs.map(doc => [doc.id, doc.data()]));
+      render();
+    }, reportFirebaseError);
   } catch (error) {
     document.getElementById("connectionStatus").textContent = "Live updates unavailable";
   }
@@ -58,6 +63,7 @@ function initLocal() {
   store.subscribe(async () => {
     teams = await store.getTeams();
     results = await store.getResults();
+    categoryDeclarations = await store.getCategoryDeclarations();
     document.getElementById("connectionStatus").textContent = "Demo mode";
     render();
   });
@@ -66,9 +72,6 @@ function reportFirebaseError(error) {
   document.getElementById("connectionStatus").textContent = "Live updates unavailable";
 }
 
-function millisecondsFor(result) {
-  return Number(result.actualTimeMilliseconds ?? Number(result.actualTimeTaken ?? result.actualTimeSeconds ?? 0) * 1000);
-}
 function render() {
   const category = categoryDetails[activeCategory];
   document.getElementById("leaderboardTitle").textContent = `${category.label} Leaderboard`;
@@ -80,35 +83,25 @@ function render() {
     button.setAttribute("aria-pressed", String(isActive));
   });
   const categoryTeams = teams.filter(team => team.category === activeCategory && team.active !== false);
-  const rows = categoryTeams.map(team => {
-    const teamResults = results.filter(result => result.teamId === team.id && result.category === activeCategory);
-    const r1 = teamResults.find(result => Number(result.roundNumber) === 1);
-    const r2 = teamResults.find(result => Number(result.roundNumber) === 2);
-    const attempts = [r1,r2].filter(Boolean);
-    const ranking = getTeamRanking(attempts, activeCategory, millisecondsFor);
-    return {
-      team, r1, r2, ...ranking
-    };
-  });
-  rows.sort((a,b) => {
-    if (!a.best && b.best) return 1;
-    if (a.best && !b.best) return -1;
-    if (!a.best && !b.best) return a.team.name.localeCompare(b.team.name);
-    return b.rankingScore - a.rankingScore || a.rankingTime - b.rankingTime || a.team.name.localeCompare(b.team.name);
-  });
+  const rows = getCategoryStandings(activeCategory, teams, results);
+  const declaredTeamIds = Array.isArray(categoryDeclarations[activeCategory]?.declaredTeamIds)
+    ? categoryDeclarations[activeCategory].declaredTeamIds
+    : [];
   const participated = rows.filter(row => row.r1 || row.r2).length;
   document.getElementById("registeredCount").textContent = categoryTeams.length;
   document.getElementById("participatedCount").textContent = participated;
   document.getElementById("pendingCount").textContent = categoryTeams.length - participated;
-  document.getElementById("leaderName").textContent = rows.find(row => row.best)?.team.name || "—";
   document.getElementById("leaderboardBody").innerHTML = rows.length ? rows.map((row,index) => `
-    <tr data-team-row="${index}" class="${index === teamRowIndex ? "current-team" : ""}">
+    <tr data-team-row="${index}" class="${[
+      index === teamRowIndex ? "current-team" : "",
+      ["podium-gold", "podium-silver", "podium-bronze"][declaredTeamIds.indexOf(row.team.id)] || ""
+    ].filter(Boolean).join(" ")}">
       <td><span class="rank-badge">${index+1}</span></td>
       <td><strong>${escapeHtml(row.team.name)}</strong></td>
       <td>${row.r1 ? `<span class="team-score">${row.r1.totalScore}</span>` : "—"}</td>
-      <td>${row.r1 ? formatRunTime(millisecondsFor(row.r1)) : "—"}</td>
+      <td>${row.r1 ? formatRunTime(millisecondsForResult(row.r1)) : "—"}</td>
       <td>${row.r2 ? `<span class="team-score">${row.r2.totalScore}</span>` : "—"}</td>
-      <td>${row.r2 ? formatRunTime(millisecondsFor(row.r2)) : "—"}</td>
+      <td>${row.r2 ? formatRunTime(millisecondsForResult(row.r2)) : "—"}</td>
       <td>${row.best ? `<span class="team-score">${row.rankingScore}</span>` : "—"}</td>
     </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:40px">No registered teams</td></tr>`;
   document.getElementById("lastUpdated").textContent = new Date().toLocaleString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});

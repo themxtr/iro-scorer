@@ -8,6 +8,9 @@ export class LocalStore {
   async getResults() {
     return JSON.parse(localStorage.getItem("roboGResults") || "[]");
   }
+  async getCategoryDeclarations() {
+    return JSON.parse(localStorage.getItem("roboGCategoryDeclarations") || "{}");
+  }
   async saveTeam(team) {
     const teams = await this.getTeams();
     const index = teams.findIndex(item => item.id === team.id);
@@ -20,6 +23,10 @@ export class LocalStore {
     const index = results.findIndex(item => item.teamId === result.teamId && item.roundNumber === result.roundNumber);
     if (index >= 0) results[index] = result; else results.push(result);
     localStorage.setItem("roboGResults", JSON.stringify(results));
+    this.channel?.postMessage({ type: "data-updated" });
+  }
+  async saveCategoryDeclarations(declarations) {
+    localStorage.setItem("roboGCategoryDeclarations", JSON.stringify(declarations));
     this.channel?.postMessage({ type: "data-updated" });
   }
   async clearScores(teamId, roundNumber = null) {

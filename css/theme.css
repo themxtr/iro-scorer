@@ -472,6 +472,15 @@ body {
   --public-border: #cccccc;
   --public-current-bg: #111111;
   --public-current-text: #ffffff;
+  --podium-gold-bg: #fff8e6;
+  --podium-gold-badge: #f3e5b7;
+  --podium-gold-text: #765900;
+  --podium-silver-bg: #f3f5f7;
+  --podium-silver-badge: #e3e7eb;
+  --podium-silver-text: #56616d;
+  --podium-bronze-bg: #fbf0e9;
+  --podium-bronze-badge: #efd6c7;
+  --podium-bronze-text: #805037;
 }
 
 :root[data-theme="dark"] {
@@ -483,6 +492,15 @@ body {
   --public-border: #555555;
   --public-current-bg: #ffffff;
   --public-current-text: #111111;
+  --podium-gold-bg: #302b1d;
+  --podium-gold-badge: #514523;
+  --podium-gold-text: #f0d477;
+  --podium-silver-bg: #292c30;
+  --podium-silver-badge: #42474d;
+  --podium-silver-text: #d3dae2;
+  --podium-bronze-bg: #30251f;
+  --podium-bronze-badge: #4a352a;
+  --podium-bronze-text: #e0ad8e;
 }
 
 .public-body {
@@ -564,6 +582,45 @@ body {
 
 .public-body .current-team .team-score {
   color: var(--public-current-text) !important;
+}
+
+.public-body tr.podium-gold td {
+  background: var(--podium-gold-bg) !important;
+}
+
+.public-body tr.podium-silver td {
+  background: var(--podium-silver-bg) !important;
+}
+
+.public-body tr.podium-bronze td {
+  background: var(--podium-bronze-bg) !important;
+}
+
+.public-body tr.current-team.podium-gold td,
+.public-body tr.current-team.podium-silver td,
+.public-body tr.current-team.podium-bronze td {
+  color: var(--public-text) !important;
+}
+
+.public-body tr.podium-gold .rank-badge {
+  background: var(--podium-gold-badge);
+  color: var(--podium-gold-text);
+}
+
+.public-body tr.podium-silver .rank-badge {
+  background: var(--podium-silver-badge);
+  color: var(--podium-silver-text);
+}
+
+.public-body tr.podium-bronze .rank-badge {
+  background: var(--podium-bronze-badge);
+  color: var(--podium-bronze-text);
+}
+
+.public-body tr.current-team.podium-gold .team-score,
+.public-body tr.current-team.podium-silver .team-score,
+.public-body tr.current-team.podium-bronze .team-score {
+  color: var(--public-text) !important;
 }
 
 .public-body .theme-toggle,

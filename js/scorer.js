@@ -1,6 +1,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { LocalStore } from "./team-management.js";
 import { CATEGORIES, createScoreSheet } from "./scoring.js";
+import { getCategoryStandings } from "./leaderboard-ranking.js";
 import { formatRunTime, formatRunTimeInput, parseRunTime } from "./run-time.js";
 import { initThemeToggle } from "./theme.js";
 import { createScoresWorkbook } from "./excel-export.js";
@@ -8,7 +9,7 @@ import { createScoresWorkbook } from "./excel-export.js";
 const validConfig = firebaseConfig.projectId !== "YOUR_PROJECT_ID";
 const allowedScorerEmail = "robogbangalore@gmail.com";
 let db, auth, Firestore, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, localStore = new LocalStore();
-let teams = [], results = [], selectedCategory = null, selectedTeam = null, selectedRound = null, pendingClearScore = null, sheetApi = null, currentTotal = 0, firestoreReady = false, localMode = false;
+let teams = [], results = [], categoryDeclarations = {}, selectedCategory = null, selectedTeam = null, selectedRound = null, pendingClearScore = null, sheetApi = null, currentTotal = 0, firestoreReady = false, localMode = false;
 
 const $ = id => document.getElementById(id);
 const categories = ["Explorer","Innovator","Techies"];
@@ -55,6 +56,10 @@ async function initFirebase() {
     });
     firestoreModule.onSnapshot(firestoreModule.collection(db,"teams"), snap => { teams=snap.docs.map(d=>({id:d.id,...d.data()})); refreshAll(); }, reportFirebaseError);
     firestoreModule.onSnapshot(firestoreModule.collection(db,"results"), snap => { results=snap.docs.map(d=>({id:d.id,...d.data()})); refreshAll(); }, reportFirebaseError);
+    firestoreModule.onSnapshot(firestoreModule.collection(db,"categories"), snap => {
+      categoryDeclarations = Object.fromEntries(snap.docs.map(doc => [doc.id, doc.data()]));
+      refreshDeclarationStatus();
+    }, reportFirebaseError);
   } catch (error) {
     $("connectionStatus").textContent = "Live updates unavailable";
     $("authButton").disabled = true;
@@ -64,19 +69,24 @@ async function initFirebase() {
 function initLocal() {
   localMode = true;
   localStore.subscribe(async () => {
-    teams = await localStore.getTeams(); results = await localStore.getResults();
+    [teams, results, categoryDeclarations] = await Promise.all([
+      localStore.getTeams(), localStore.getResults(), localStore.getCategoryDeclarations()
+    ]);
     refreshAll();
+    refreshDeclarationStatus();
   });
   $("connectionStatus").textContent = "Demo mode";
   $("authStatus").textContent = "Demo only";
   $("authButton").textContent = "Local mode";
   $("authButton").disabled = true;
+  $("declareTopThree").disabled = false;
 }
 
 function updateAuth(user) {
   $("authStatus").textContent = user ? `Signed in${user.email ? `: ${user.email}` : ""}` : "Not signed in";
   $("authButton").textContent = user ? "Sign out" : "Sign in";
   $("exportScores").disabled = !isAuthorizedScorer(user);
+  $("declareTopThree").disabled = !localMode && !isAuthorizedScorer(user);
   $("exportScores").title = isAuthorizedScorer(user)
     ? "Download scores for all categories"
     : "Sign in with the authorized scorer account to download scores";
@@ -97,6 +107,16 @@ async function saveResult(result) {
   if (!firestoreReady) throw new Error("Live data is unavailable. The score was not saved.");
   if (!isAuthorizedScorer(auth?.currentUser)) throw new Error(`Sign in with verified ${allowedScorerEmail} to submit scores.`);
   await Firestore.setDoc(Firestore.doc(db,"results",result.id),result);
+}
+
+async function saveCategoryDeclarations(declarations) {
+  if (localMode) return localStore.saveCategoryDeclarations(declarations);
+  requireScorerAccess();
+  const batch = Firestore.writeBatch(db);
+  Object.entries(declarations).forEach(([category, declaration]) => {
+    batch.set(Firestore.doc(db,"categories",category), declaration, { merge: true });
+  });
+  await batch.commit();
 }
 
 function requireScorerAccess() {
@@ -169,6 +189,32 @@ document.addEventListener("click", event => {
   }
 });
 $("quickScore").addEventListener("click",()=>document.querySelector('[data-view="scores"]').click());
+$("declareTopThree").addEventListener("click", async () => {
+  if (!localMode && !isAuthorizedScorer(auth?.currentUser)) {
+    return toast(`Sign in with verified ${allowedScorerEmail} to declare results.`);
+  }
+  const declaredAt = new Date().toISOString();
+  const declarations = Object.fromEntries(categories.map(category => {
+    const declaredTeamIds = getCategoryStandings(category, teams, results)
+      .filter(row => row.best)
+      .slice(0, 3)
+      .map(row => row.team.id);
+    return [category, { declaredTeamIds, declaredAt }];
+  }));
+  if (!categories.some(category => declarations[category].declaredTeamIds.length)) {
+    return toast("Submit scores before declaring the top three.");
+  }
+  try {
+    await saveCategoryDeclarations(declarations);
+    categoryDeclarations = declarations;
+    refreshDeclarationStatus();
+    toast("Top three declared for all categories");
+  } catch (error) {
+    toast(error.code === "permission-denied"
+      ? "No permission to declare results. Sign in with the authorized scorer account."
+      : "Could not declare results. Please try again.");
+  }
+});
 
 $("teamForm").addEventListener("submit", async event=>{
   event.preventEvent?.();
@@ -413,6 +459,14 @@ function authErrorMessage(error){
 }
 
 function refreshAll(){renderTeams();refreshHistory();renderDashboard();}
+function refreshDeclarationStatus(){
+  const timestamps = Object.values(categoryDeclarations)
+    .map(declaration => Date.parse(declaration.declaredAt))
+    .filter(timestamp => Number.isFinite(timestamp));
+  $("declarationStatus").textContent = timestamps.length
+    ? `Top three last declared ${new Date(Math.max(...timestamps)).toLocaleString()}.`
+    : "No top three declared yet.";
+}
 function renderDashboard(){
   $("dashboardStats").innerHTML=categories.map(category=>{
     const teamCount=teams.filter(team=>team.category===category&&team.active!==false).length;
