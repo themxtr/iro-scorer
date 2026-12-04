@@ -36,7 +36,7 @@ Once deployed, open:
 3. Select a team and round, enter the score criteria, then enter the run time as `MM:SS:MM` (minutes, seconds, hundredths) and update the score.
 4. Open the public results URL on the projector/TV.
 5. The public page listens to Firestore snapshots and refreshes the standings automatically after each change. It cycles through Explorers, Innovators, and Techies, advancing through team rows every three seconds and repeating continuously.
-6. On the scorer dashboard, choose **Declare top three for all categories** to publish a snapshot of the current winners to the public leaderboard.
+6. On the scorer dashboard, choose **Declare top three for all categories** to publish a snapshot of the current winners to the public leaderboard. **Undeclare top three** clears those podium highlights without deleting scores.
 
 Each Explorer task is capped at 25 points per round, and Explorer standings combine both rounds for a 50-point maximum. Innovator and Techies standings continue to use each team's best round score, with run time as the tie-breaker.
 

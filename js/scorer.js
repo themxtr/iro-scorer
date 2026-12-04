@@ -79,14 +79,14 @@ function initLocal() {
   $("authStatus").textContent = "Demo only";
   $("authButton").textContent = "Local mode";
   $("authButton").disabled = true;
-  $("declareTopThree").disabled = false;
+  updateDeclarationControls();
 }
 
 function updateAuth(user) {
   $("authStatus").textContent = user ? `Signed in${user.email ? `: ${user.email}` : ""}` : "Not signed in";
   $("authButton").textContent = user ? "Sign out" : "Sign in";
   $("exportScores").disabled = !isAuthorizedScorer(user);
-  $("declareTopThree").disabled = !localMode && !isAuthorizedScorer(user);
+  updateDeclarationControls();
   $("exportScores").title = isAuthorizedScorer(user)
     ? "Download scores for all categories"
     : "Sign in with the authorized scorer account to download scores";
@@ -213,6 +213,25 @@ $("declareTopThree").addEventListener("click", async () => {
     toast(error.code === "permission-denied"
       ? "No permission to declare results. Sign in with the authorized scorer account."
       : "Could not declare results. Please try again.");
+  }
+});
+$("undeclareTopThree").addEventListener("click", async () => {
+  if (!localMode && !isAuthorizedScorer(auth?.currentUser)) {
+    return toast(`Sign in with verified ${allowedScorerEmail} to undeclare results.`);
+  }
+  const declarations = Object.fromEntries(categories.map(category => [
+    category,
+    { declaredTeamIds: [], declaredAt: null }
+  ]));
+  try {
+    await saveCategoryDeclarations(declarations);
+    categoryDeclarations = declarations;
+    refreshDeclarationStatus();
+    toast("Declared top three removed");
+  } catch (error) {
+    toast(error.code === "permission-denied"
+      ? "No permission to undeclare results. Sign in with the authorized scorer account."
+      : "Could not undeclare results. Please try again.");
   }
 });
 
@@ -466,6 +485,16 @@ function refreshDeclarationStatus(){
   $("declarationStatus").textContent = timestamps.length
     ? `Top three last declared ${new Date(Math.max(...timestamps)).toLocaleString()}.`
     : "No top three declared yet.";
+  updateDeclarationControls();
+}
+function updateDeclarationControls(){
+  const canManage = localMode || (firestoreReady && isAuthorizedScorer(auth?.currentUser));
+  const hasDeclaredTeams = categories.some(category =>
+    Array.isArray(categoryDeclarations[category]?.declaredTeamIds) &&
+    categoryDeclarations[category].declaredTeamIds.length > 0
+  );
+  $("declareTopThree").disabled = !canManage;
+  $("undeclareTopThree").disabled = !canManage || !hasDeclaredTeams;
 }
 function renderDashboard(){
   $("dashboardStats").innerHTML=categories.map(category=>{

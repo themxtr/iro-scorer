@@ -410,6 +410,12 @@ body {
   letter-spacing: .06em;
 }
 
+.declaration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .score-context {
   display: flex;
   align-items: center;
