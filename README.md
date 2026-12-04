@@ -1,6 +1,6 @@
 # IRO 2026 Nationals
 
-The mobile-friendly scorer and live results pages are static HTML/CSS/JavaScript hosted on GitHub Pages. The IRO logo is used on both pages and as the site icon. Shared team/result changes update both pages in real time. GitHub Pages hosts files only; it does not provide a shared database.
+The mobile-friendly scorer and live results pages are static HTML/CSS/JavaScript hosted on GitHub Pages. The IRO logo and site icons switch between light and inverted versions with the selected theme. Shared team/result changes update both pages in real time. GitHub Pages hosts files only; it does not provide a shared database.
 
 ## One-time setup
 

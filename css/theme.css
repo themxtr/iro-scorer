@@ -1,5 +1,6 @@
 :root[data-theme="light"] {
   color-scheme: light;
+  --logo-background: #ffffff;
   --navy: #f3f6fb;
   --navy2: #e8eef6;
   --panel: #ffffff;
@@ -15,6 +16,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --logo-background: transparent;
   --navy: #081b30;
   --navy2: #0c2743;
   --panel: #102f50;
@@ -715,7 +717,7 @@ body {
   max-height: 100px;
   height: auto;
   object-fit: contain;
-  background: #ffffff;
+  background: var(--logo-background);
 }
 
 .public-body .iro-about h2 {

@@ -4,6 +4,13 @@ function applyTheme(theme, savePreference) {
   const selectedTheme = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = selectedTheme;
 
+  document.querySelectorAll("[data-light-src][data-dark-src]").forEach(image => {
+    image.src = selectedTheme === "dark" ? image.dataset.darkSrc : image.dataset.lightSrc;
+  });
+  document.querySelectorAll("[data-light-href][data-dark-href]").forEach(link => {
+    link.href = selectedTheme === "dark" ? link.dataset.darkHref : link.dataset.lightHref;
+  });
+
   if (savePreference) localStorage.setItem(THEME_STORAGE_KEY, selectedTheme);
 
   document.querySelectorAll("[data-theme-toggle]").forEach(button => {
