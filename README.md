@@ -33,7 +33,7 @@ Once deployed, open:
 
 1. Sign in on `scorer.html` using an authorized scorer account.
 2. Add teams to Explorers (ages 5–7), Innovators (ages 7–10), or Techies (ages 10–15).
-3. Select a team and round, enter the score criteria, then enter the run time as `MM:SS:MMM` (minutes, seconds, milliseconds) and update the score.
+3. Select a team and round, enter the score criteria, then enter the run time as `MM:SS:MM` (minutes, seconds, hundredths) and update the score.
 4. Open the public results URL on the projector/TV.
 5. The public page listens to Firestore snapshots and refreshes the standings automatically after each change. It cycles through Explorers, Innovators, and Techies, advancing through team rows every three seconds and repeating continuously.
 

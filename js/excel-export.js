@@ -1,4 +1,5 @@
 import { getScoreTaskColumns } from "./scoring.js";
+import { formatRunTime as formatTimeValue } from "./run-time.js";
 
 const workbookNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const relationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -76,7 +77,7 @@ function categoryRows(category, label, results) {
     "Team Name",
     ...(category === "Explorer" ? ["Selected Task"] : []),
     ...taskColumns.map(task => task.shortName),
-    "Total Score", "Run Time (MM:SS:MMM)", "Submitted At", "Task Details"
+    "Total Score", "Run Time (MM:SS:MM)", "Submitted At", "Task Details"
   ];
   const rows = [
     [{ value: `IRO 2026 — ${label} Scores`, style: 2 }],
@@ -146,10 +147,7 @@ function formatRunTime(result) {
     result.actualTimeMilliseconds ?? Number(savedTime) * 1000
   );
   if (!Number.isFinite(milliseconds)) return "";
-  const minutes = Math.floor(milliseconds / 60000);
-  const seconds = Math.floor(milliseconds / 1000) % 60;
-  const remainder = Math.floor(milliseconds % 1000);
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}:${String(remainder).padStart(3, "0")}`;
+  return formatTimeValue(milliseconds);
 }
 
 function formatSubmittedAt(value) {

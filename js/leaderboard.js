@@ -2,6 +2,7 @@ import { firebaseConfig } from "./firebase-config.js";
 import { LocalStore } from "./team-management.js";
 import { initThemeToggle } from "./theme.js";
 import { getTeamRanking } from "./leaderboard-ranking.js";
+import { formatRunTime } from "./run-time.js";
 
 const categories = ["Explorer", "Innovator", "Techies"];
 const categoryDetails = {
@@ -105,9 +106,9 @@ function render() {
       <td><span class="rank-badge">${index+1}</span></td>
       <td><strong>${escapeHtml(row.team.name)}</strong></td>
       <td>${row.r1 ? `<span class="team-score">${row.r1.totalScore}</span>` : "—"}</td>
-      <td>${row.r1 ? formatTime(millisecondsFor(row.r1)) : "—"}</td>
+      <td>${row.r1 ? formatRunTime(millisecondsFor(row.r1)) : "—"}</td>
       <td>${row.r2 ? `<span class="team-score">${row.r2.totalScore}</span>` : "—"}</td>
-      <td>${row.r2 ? formatTime(millisecondsFor(row.r2)) : "—"}</td>
+      <td>${row.r2 ? formatRunTime(millisecondsFor(row.r2)) : "—"}</td>
       <td>${row.best ? `<span class="team-score">${row.rankingScore}</span>` : "—"}</td>
     </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:40px">No registered teams</td></tr>`;
   document.getElementById("lastUpdated").textContent = new Date().toLocaleString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -144,12 +145,6 @@ function keepRowVisible(wrapper, row) {
   } else if (rowRect.bottom > wrapperRect.bottom) {
     wrapper.scrollTop += rowRect.bottom - wrapperRect.bottom;
   }
-}
-function formatTime(milliseconds) {
-  const minutes=Math.floor(milliseconds/60000);
-  const seconds=Math.floor(milliseconds/1000)%60;
-  const remainder=Math.floor(milliseconds%1000);
-  return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}:${String(remainder).padStart(3,"0")}`;
 }
 function escapeHtml(value) { const div=document.createElement("div"); div.textContent=value||""; return div.innerHTML; }
 init();

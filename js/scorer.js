@@ -1,6 +1,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { LocalStore } from "./team-management.js";
 import { CATEGORIES, createScoreSheet } from "./scoring.js";
+import { formatRunTime, formatRunTimeInput, parseRunTime } from "./run-time.js";
 import { initThemeToggle } from "./theme.js";
 import { createScoresWorkbook } from "./excel-export.js";
 
@@ -271,7 +272,7 @@ document.querySelectorAll(".round-options button").forEach(button=>button.addEve
   document.querySelectorAll(".round-options button").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");
   $("scoreCategory").textContent=categoryLabel(selectedCategory);$("scoreTeam").textContent=selectedTeam.name;$("scoreRound").textContent=`Round ${selectedRound}`;
   $("scoreSheetPanel").classList.remove("hidden");
-  resetRunTimeControls();
+  resetRunTimeInput();
   $("scoreSheetTitle").textContent=`${CATEGORIES[selectedCategory].label} Score Sheet`;
   sheetApi=createScoreSheet(
     selectedCategory,
@@ -286,7 +287,7 @@ $("scoreSheet").addEventListener("submit",async event=>{
   event.preventDefault();
   if(!selectedCategory||!selectedTeam||!selectedRound)return toast("Complete the scoring workflow first.");
   const actualTimeMilliseconds=parseRunTime($("runTimeInput").value);
-  if(actualTimeMilliseconds===null)return toast("Enter the run time as MM:SS:MMM.");
+  if(actualTimeMilliseconds===null)return toast("Enter the run time as MM:SS:MM.");
   const existing=results.find(result=>result.teamId===selectedTeam.id&&Number(result.roundNumber)==selectedRound);
   if(existing&&!confirm(`Round ${selectedRound} already has ${existing.totalScore} points. Replace the existing result?`))return;
   const result={
@@ -419,66 +420,21 @@ function renderDashboard(){
     return `<div class="stat-card"><span>${escapeHtml(categoryLabel(category))} teams</span><strong>${teamCount}</strong><small>${participated} participated</small></div>`;
   }).join("");
 }
-function parseRunTime(value){
-  const match=/^(\d{1,3}):([0-5]\d):(\d{3})$/.exec(value.trim());
-  if(!match)return null;
-  return (Number(match[1])*60+Number(match[2]))*1000+Number(match[3]);
-}
-function formatRunTimeInput(value){
-  const trimmed=value.trim();
-  if(/^\d{1,3}:[0-5]\d:\d{3}$/.test(trimmed))return trimmed;
-  const digits=trimmed.replace(/\D/g,"").slice(0,8);
-  if(digits.length===8)return `${digits.slice(0,3)}:${digits.slice(3,5)}:${digits.slice(5)}`;
-  if(digits.length>4)return `${digits.slice(0,2)}:${digits.slice(2,4)}:${digits.slice(4)}`;
-  if(digits.length>2)return `${digits.slice(0,2)}:${digits.slice(2)}`;
-  return digits;
-}
-function initializeRunTimeControls(){
-  const optionsFor=(select,maximum,padding)=>{
-    for(let value=0;value<=maximum;value++){
-      const option=document.createElement("option");
-      option.value=String(value);
-      option.textContent=String(value).padStart(padding,"0");
-      select.append(option);
-    }
-  };
-  optionsFor($("runTimeMinutes"),999,2);
-  optionsFor($("runTimeSeconds"),59,2);
-  optionsFor($("runTimeMilliseconds"),999,3);
+function initializeRunTimeInput(){
   $("runTimeInput").addEventListener("input",()=>{
     const input=$("runTimeInput");
     input.value=formatRunTimeInput(input.value);
-    const milliseconds=parseRunTime(input.value);
-    if(milliseconds!==null)syncRunTimeWheels(milliseconds);
   });
-  ["runTimeMinutes","runTimeSeconds","runTimeMilliseconds"].forEach(id=>
-    $(id).addEventListener("change",syncRunTimeInputFromWheels)
-  );
 }
-function syncRunTimeWheels(milliseconds){
-  $("runTimeMinutes").value=String(Math.floor(milliseconds/60000));
-  $("runTimeSeconds").value=String(Math.floor(milliseconds/1000)%60);
-  $("runTimeMilliseconds").value=String(milliseconds%1000);
-}
-function syncRunTimeInputFromWheels(){
-  const minutes=$("runTimeMinutes").value;
-  const seconds=$("runTimeSeconds").value;
-  const milliseconds=$("runTimeMilliseconds").value;
-  $("runTimeInput").value=`${minutes.padStart(2,"0")}:${seconds.padStart(2,"0")}:${milliseconds.padStart(3,"0")}`;
-}
-function resetRunTimeControls(){
+function resetRunTimeInput(){
   $("runTimeInput").value="";
-  ["runTimeMinutes","runTimeSeconds","runTimeMilliseconds"].forEach(id=>$(id).value="0");
 }
 function formatResultTime(result){
   const milliseconds=Number(result.actualTimeMilliseconds ?? Number(result.actualTimeTaken ?? result.actualTimeSeconds ?? 0)*1000);
-  const minutes=Math.floor(milliseconds/60000);
-  const seconds=Math.floor(milliseconds/1000)%60;
-  const remainder=Math.floor(milliseconds%1000);
-  return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}:${String(remainder).padStart(3,"0")}`;
+  return formatRunTime(milliseconds);
 }
 function escapeHtml(value){const div=document.createElement("div");div.textContent=value||"";return div.innerHTML;}
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
 
-initializeRunTimeControls();
+initializeRunTimeInput();
 initFirebase();
