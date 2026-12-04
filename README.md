@@ -37,6 +37,8 @@ Once deployed, open:
 4. Open the public results URL on the projector/TV.
 5. The public page listens to Firestore snapshots and refreshes the standings automatically after each change. It cycles through Explorers, Innovators, and Techies, advancing through team rows every three seconds and repeating continuously.
 
+Explorer standings use the combined scores from both rounds; Innovator and Techies standings continue to use each team's best round score, with run time as the tie-breaker.
+
 Deleting a team also deletes its saved scores. In Submission History, **Clear score** lets the scorer remove only the selected round or both rounds for that team.
 
 Both pages show a live-update connection status. If the Firebase configuration is still the placeholder, the scorer explicitly runs in local demo mode; browser storage is not shared across devices. If Firebase is configured but cannot connect, the app reports that live data is unavailable instead of silently switching to local data.

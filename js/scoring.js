@@ -232,8 +232,8 @@ const explorerTasks = [
     name: "Cleaning the Park",
     entries: [
       {key:"trashRemoved",name:"Trash completely removed from starting position",options:[{label:"No",value:0},{label:"Yes",value:5}]},
-      {key:"trashKids",name:"Did not disturb kids while navigating",options:[{label:"No",value:0},{label:"Yes",value:5}]},
-      {key:"trashBin",name:"Trash completely or partially inside a recycle bin",each:5,maxPoints:15}
+      {key:"trashKids",name:"Trash completely or partially inside a recycle bin",options:[{label:"No",value:0},{label:"Yes",value:5}]},
+      {key:"trashBin",name:"Did not disturb kids while navigating",each:5,maxPoints:15}
     ]
   },
   {
@@ -242,7 +242,7 @@ const explorerTasks = [
     entries: [
       {key:"visitorPicked",name:"Visitor picked up from starting position",options:[{label:"No",value:0},{label:"Yes",value:5}]},
       {key:"visitorRides",name:"Did not disturb the rides while navigating",each:5,maxPoints:10},
-      {key:"visitorKids",name:"Did not disturb the kids while navigating",each:5,maxPoints:10},
+      {key:"visitorKids",name:"Did not disturb the kids while navigating",options:[{label:"No",value:0},{label:"Yes",value:5}]},
       {key:"visitorCounter",name:"Visitor completely or partially inside the ticket counter",options:[{label:"No",value:0},{label:"Yes",value:5}]}
     ]
   },
@@ -251,7 +251,7 @@ const explorerTasks = [
     name: "Turning OFF the Power Switches",
     entries: [
       {key:"powerOff",name:"Power switch turned off",each:5,maxPoints:10},
-      {key:"powerRides",name:"Did not disturb the rides while navigating",each:5,maxPoints:10}
+      {key:"powerRides",name:"Did not disturb the rides while navigating",each:5,maxPoints:15}
     ]
   },
   {
@@ -287,7 +287,7 @@ function techiesTasks() {
     {key:"powerLever",name:"Main power supply lever turned OFF",options:[{label:"No",value:0},{label:"Yes",value:15}]},
     {key:"directionalSigns",name:"Directional signs not moved",each:10,maxPoints:20},
     {key:"parking",name:"Robot in Start & Finish Area",options:[{label:"Outside",value:0},{label:"Partial or complete",value:15}]},
-    {key:"fences",name:"Fences not moved or damaged",each:8,maxPoints:40}
+    {key:"fences",name:"Fences not moved or damaged",each:5,maxPoints:40}
   ];
 }
 

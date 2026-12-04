@@ -1,6 +1,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { LocalStore } from "./team-management.js";
 import { initThemeToggle } from "./theme.js";
+import { getTeamRanking } from "./leaderboard-ranking.js";
 
 const categories = ["Explorer", "Innovator", "Techies"];
 const categoryDetails = {
@@ -70,6 +71,8 @@ function millisecondsFor(result) {
 function render() {
   const category = categoryDetails[activeCategory];
   document.getElementById("leaderboardTitle").textContent = `${category.label} Leaderboard`;
+  document.getElementById("finalScoreHeading").textContent =
+    activeCategory === "Explorer" ? "Combined Score" : "Best Score";
   document.querySelectorAll("[data-leaderboard-category]").forEach(button => {
     const isActive = button.dataset.leaderboardCategory === activeCategory;
     button.classList.toggle("active", isActive);
@@ -81,17 +84,16 @@ function render() {
     const r1 = teamResults.find(result => Number(result.roundNumber) === 1);
     const r2 = teamResults.find(result => Number(result.roundNumber) === 2);
     const attempts = [r1,r2].filter(Boolean);
-    const best = attempts.length ? attempts.reduce((winner,current) =>
-      Number(current.totalScore) > Number(winner.totalScore) ||
-      (Number(current.totalScore) === Number(winner.totalScore) && millisecondsFor(current) < millisecondsFor(winner)) ? current : winner
-    ) : null;
-    return { team, r1, r2, best };
+    const ranking = getTeamRanking(attempts, activeCategory, millisecondsFor);
+    return {
+      team, r1, r2, ...ranking
+    };
   });
   rows.sort((a,b) => {
     if (!a.best && b.best) return 1;
     if (a.best && !b.best) return -1;
     if (!a.best && !b.best) return a.team.name.localeCompare(b.team.name);
-    return Number(b.best.totalScore) - Number(a.best.totalScore) || millisecondsFor(a.best) - millisecondsFor(b.best) || a.team.name.localeCompare(b.team.name);
+    return b.rankingScore - a.rankingScore || a.rankingTime - b.rankingTime || a.team.name.localeCompare(b.team.name);
   });
   const participated = rows.filter(row => row.r1 || row.r2).length;
   document.getElementById("registeredCount").textContent = categoryTeams.length;
@@ -106,7 +108,7 @@ function render() {
       <td>${row.r1 ? formatTime(millisecondsFor(row.r1)) : "—"}</td>
       <td>${row.r2 ? `<span class="team-score">${row.r2.totalScore}</span>` : "—"}</td>
       <td>${row.r2 ? formatTime(millisecondsFor(row.r2)) : "—"}</td>
-      <td>${row.best ? `<span class="team-score">${row.best.totalScore}</span>` : "—"}</td>
+      <td>${row.best ? `<span class="team-score">${row.rankingScore}</span>` : "—"}</td>
     </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:40px">No registered teams</td></tr>`;
   document.getElementById("lastUpdated").textContent = new Date().toLocaleString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
 }

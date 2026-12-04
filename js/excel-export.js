@@ -6,8 +6,8 @@ const packageRelationshipNamespace = "http://schemas.openxmlformats.org/package/
 const contentTypeNamespace = "http://schemas.openxmlformats.org/package/2006/content-types";
 const shortTaskLabels = {
   trashRemoved: "Park Trash",
-  trashKids: "Park Kids Safe",
-  trashBin: "Recycle Bin",
+  trashKids: "Recycle Bin",
+  trashBin: "Park Kids Safe",
   visitorPicked: "Visitor Picked",
   visitorRides: "Visitor Rides Safe",
   visitorKids: "Visitor Kids Safe",
