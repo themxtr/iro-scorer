@@ -37,7 +37,7 @@ Once deployed, open:
 4. Open the public results URL on the projector/TV.
 5. The public page listens to Firestore snapshots and refreshes the standings automatically after each change. It cycles through Explorers, Innovators, and Techies, advancing through team rows every three seconds and repeating continuously.
 
-Explorer standings use the combined scores from both rounds; Innovator and Techies standings continue to use each team's best round score, with run time as the tie-breaker.
+Each Explorer task is capped at 25 points per round, and Explorer standings combine both rounds for a 50-point maximum. Innovator and Techies standings continue to use each team's best round score, with run time as the tie-breaker.
 
 Deleting a team also deletes its saved scores. In Submission History, **Clear score** lets the scorer remove only the selected round or both rounds for that team.
 

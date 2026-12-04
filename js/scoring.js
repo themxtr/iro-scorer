@@ -1,5 +1,5 @@
 export const CATEGORIES = {
-  Explorer: { max: 100, label: "Explorers", ages: "5–7" },
+  Explorer: { max: 25, label: "Explorers", ages: "5–7" },
   Innovator: { max: 100, label: "Innovators", ages: "7–10" },
   Techies: { max: 150, label: "Techies", ages: "10–15" }
 };
