@@ -697,19 +697,39 @@ body {
 }
 
 .public-body .iro-partners {
-  height: clamp(100px, 18vw, 170px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 24px);
   max-width: 1000px;
-  margin: 24px auto;
-  overflow: hidden;
-  background: #000;
+  margin: 24px auto 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--public-border);
+  background: var(--public-panel);
 }
 
-.public-body .iro-partners img {
+.public-body .iro-partner {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.public-body .iro-partner-label {
+  margin: 0;
+  color: var(--public-muted);
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.public-body .iro-partner img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  width: min(100%, 220px);
+  height: 72px;
+  object-fit: contain;
 }
 
 .public-body .leaderboard-shell,
@@ -729,7 +749,6 @@ body {
 }
 
 :root:fullscreen .public-header,
-:root:fullscreen .iro-partners,
 :root:fullscreen .leaderboard-heading,
 :root:fullscreen .leaderboard-footer,
 :root:fullscreen .connection-status {
@@ -790,6 +809,32 @@ body {
 
   :root:fullscreen #leaderboardWrap {
     height: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .public-body .iro-partners {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .public-body .iro-partner {
+    min-height: 64px;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 4px;
+  }
+
+  .public-body .iro-partner-label {
+    flex: 0 0 43%;
+    text-align: right;
+  }
+
+  .public-body .iro-partner img {
+    width: min(54%, 220px);
+    height: 56px;
   }
 }
 
