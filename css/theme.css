@@ -758,7 +758,6 @@ body {
 }
 
 :root:fullscreen .leaderboard-heading,
-:root:fullscreen .leaderboard-footer,
 :root:fullscreen .connection-status {
   display: none !important;
 }
@@ -838,6 +837,12 @@ body {
   min-height: 0 !important;
   overflow: auto;
   border: 0;
+}
+
+:root:fullscreen .leaderboard-footer {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  font-size: 0.8rem;
 }
 
 :root:fullscreen .iro-partners {

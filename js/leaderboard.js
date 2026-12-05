@@ -26,6 +26,8 @@ async function init() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
     else document.exitFullscreen?.();
   });
+  updateCurrentTime();
+  window.setInterval(updateCurrentTime, 1000);
   document.querySelectorAll("[data-leaderboard-category]").forEach(button => {
     button.addEventListener("click", () => setActiveCategory(button.dataset.leaderboardCategory));
   });
@@ -104,7 +106,10 @@ function render() {
       <td>${row.r2 ? formatRunTime(millisecondsForResult(row.r2)) : "—"}</td>
       <td>${row.best ? `<span class="team-score">${row.rankingScore}</span>` : "—"}</td>
     </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:40px">No registered teams</td></tr>`;
-  document.getElementById("lastUpdated").textContent = new Date().toLocaleString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function updateCurrentTime() {
+  document.getElementById("currentTime").textContent =
+    new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
 }
 function advanceRotation() {
   const rows = document.querySelectorAll("#leaderboardBody tr[data-team-row]");
