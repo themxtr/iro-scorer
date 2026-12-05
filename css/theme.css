@@ -733,7 +733,11 @@ body {
 }
 
 :root[data-theme="dark"] .public-body .iro-partner img {
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.2));
+}
+
+:root[data-theme="dark"] .public-body .iro-partner img.robo-g-partner-logo {
+  filter: invert(1) drop-shadow(0 0 3px rgba(255, 255, 255, 0.2));
 }
 
 .public-body .leaderboard-shell,
