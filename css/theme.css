@@ -650,8 +650,7 @@ body {
   box-shadow: none;
 }
 
-.public-body .leaderboard-footer strong,
-.public-body .organizer-footer strong {
+.public-body .leaderboard-footer strong {
   color: var(--public-text);
 }
 
@@ -697,44 +696,20 @@ body {
   transform: translateY(-50%);
 }
 
-.public-body .iro-about {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  align-items: center;
-  gap: 20px;
+.public-body .iro-partners {
+  height: clamp(100px, 18vw, 170px);
   max-width: 1000px;
   margin: 24px auto;
-  padding: 20px 16px;
-  border-top: 1px solid var(--public-border);
-  color: var(--public-text);
-  text-align: left;
+  overflow: hidden;
+  background: #000;
 }
 
-.public-body .iro-about img {
+.public-body .iro-partners img {
   display: block;
-  width: 100px;
-  max-width: 100%;
-  max-height: 100px;
-  height: auto;
-  object-fit: contain;
-  background: var(--logo-background);
-}
-
-.public-body .iro-about h2 {
-  min-width: 0;
-  margin: 0 0 10px;
-  color: var(--public-text);
-}
-
-.public-body .iro-about p {
-  margin: 8px 0;
-  color: var(--public-muted);
-  line-height: 1.6;
-}
-
-.public-body .iro-about a {
-  color: var(--public-text);
-  text-decoration: underline;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .public-body .leaderboard-shell,
@@ -754,10 +729,9 @@ body {
 }
 
 :root:fullscreen .public-header,
-:root:fullscreen .iro-about,
+:root:fullscreen .iro-partners,
 :root:fullscreen .leaderboard-heading,
 :root:fullscreen .leaderboard-footer,
-:root:fullscreen .organizer-footer,
 :root:fullscreen .connection-status {
   display: none !important;
 }
@@ -809,17 +783,6 @@ body {
     transform: translateX(50%);
   }
 
-  .public-body .iro-about {
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 16px;
-    padding: 20px 12px;
-  }
-
-  .public-body .iro-about img {
-    width: 80px;
-    max-height: 80px;
-  }
-
   .public-body .category-switcher {
     justify-content: center;
     flex-wrap: wrap;
@@ -827,35 +790,6 @@ body {
 
   :root:fullscreen #leaderboardWrap {
     height: auto;
-  }
-}
-
-@media (max-width: 520px) {
-  .public-body .iro-about {
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 12px;
-    padding: 18px 12px;
-  }
-
-  .public-body .iro-about h2 {
-    font-size: 1.2rem;
-  }
-
-  .public-body .iro-about img {
-    width: 64px;
-    max-height: 64px;
-  }
-}
-
-@media (max-width: 360px) {
-  .public-body .iro-about {
-    grid-template-columns: 1fr;
-    justify-items: start;
-  }
-
-  .public-body .iro-about img {
-    width: 72px;
-    max-height: 72px;
   }
 }
 
